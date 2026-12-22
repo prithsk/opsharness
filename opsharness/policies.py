@@ -107,7 +107,7 @@ def from_anthropic(resp):
 
 
 class AnthropicPolicy:
-    def __init__(self, model, max_tokens=2048, temperature=0.0):
+    def __init__(self, model, max_tokens=2048, temperature=None):
         self.model, self.max_tokens, self.temperature = model, max_tokens, temperature
         self.key = os.environ.get("ANTHROPIC_API_KEY")
         if not self.key:
@@ -115,10 +115,12 @@ class AnthropicPolicy:
 
     def act(self, msgs, specs):
         system, messages = to_anthropic(msgs)
-        body = {"model": self.model, "max_tokens": self.max_tokens, "temperature": self.temperature,
+        body = {"model": self.model, "max_tokens": self.max_tokens,
                 "system": system, "messages": messages,
                 "tools": [{"name": s["name"], "description": s["description"], "input_schema": s["schema"]}
                           for s in specs]}
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
         resp = post_json("https://api.anthropic.com/v1/messages",
                          {"x-api-key": self.key, "anthropic-version": "2023-06-01"}, body)
         return from_anthropic(resp)
