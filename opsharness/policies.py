@@ -107,7 +107,7 @@ def from_anthropic(resp):
 
 
 class AnthropicPolicy:
-    def __init__(self, model, max_tokens=2048, temperature=None):
+    def __init__(self, model, max_tokens=8192, temperature=None):
         self.model, self.max_tokens, self.temperature = model, max_tokens, temperature
         self.key = os.environ.get("ANTHROPIC_API_KEY")
         if not self.key:
@@ -123,6 +123,11 @@ class AnthropicPolicy:
             body["temperature"] = self.temperature
         resp = post_json("https://api.anthropic.com/v1/messages",
                          {"x-api-key": self.key, "anthropic-version": "2023-06-01"}, body)
+        if resp.get("stop_reason") == "max_tokens":
+            # A cut-off reply can end in a half-written tool call. Ask again once with more room.
+            body["max_tokens"] = self.max_tokens * 2
+            resp = post_json("https://api.anthropic.com/v1/messages",
+                             {"x-api-key": self.key, "anthropic-version": "2023-06-01"}, body)
         return from_anthropic(resp)
 
 
