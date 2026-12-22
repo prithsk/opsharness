@@ -2,6 +2,11 @@
 
 Newest first. Each entry names the run folder it came from.
 
+## 2026-12-22, first live calls
+- The first live run, on the opsharness-frontdesk world, found two adapter bugs. The 5.5 models reject the temperature field, so every call returned HTTP 400. The adapter also capped replies at 2,048 tokens and ignored stop_reason, so a long turn ended in a half-written tool call.
+- Fixes: temperature is only sent when set, max_tokens is 8,192, and a reply cut off at the cap is requested once more with twice the room.
+- Effect on Claude Haiku 5.5 over 10 frontdesk nights: 0.916 with 36 invalid calls before, 1.000 with 0 after.
+
 ## 2026-09-29, split into six repos
 - The harness is now its own package. Each of the five agents lives in its own repo and registers its world through an entry point.
 - The core tests itself with a toy world (29 tests). Each agent repo runs the shared WorldContract plus its own wrong-agent tests.
